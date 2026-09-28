@@ -1,0 +1,69 @@
+package com.amit.buildingadditions.datagen;
+
+import com.amit.buildingadditions.block.ModBlocks;
+import com.amit.buildingadditions.block.custom.TrimBlock;
+import net.minecraft.advancements.predicates.StatePropertiesPredicate;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.loot.BlockLootSubProvider;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.neoforged.neoforge.registries.DeferredBlock;
+
+import java.util.Set;
+
+public class ModBlockLootTableProvider extends BlockLootSubProvider {
+    public ModBlockLootTableProvider(HolderLookup.Provider registries) {
+        super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
+    }
+
+    @Override
+    protected void generate() {
+        for (DeferredBlock<Block> trim : ModBlocks.TRIMS.values()) {
+            add(trim.get(), this::createTrimDrops);
+        }
+    }
+
+    protected LootTable.Builder createTrimDrops(Block block) {
+        return LootTable.lootTable().withPool(
+                LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(
+                                LootItem.lootTableItem(block)
+                                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(0)))
+                                        .apply(
+                                                SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
+                                                        .when(hasFace(block, TrimBlock.NORTH))
+                                        )
+                                        .apply(
+                                                SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
+                                                        .when(hasFace(block, TrimBlock.EAST))
+                                        )
+                                        .apply(
+                                                SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
+                                                        .when(hasFace(block, TrimBlock.SOUTH))
+                                        )
+                                        .apply(
+                                                SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
+                                                        .when(hasFace(block, TrimBlock.WEST))
+                                        )
+                        )
+        );
+    }
+
+    private LootItemBlockStatePropertyCondition.Builder hasFace(Block block, BooleanProperty property) {
+        return LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(property, true));
+    }
+    @Override
+    protected Iterable<Block> getKnownBlocks() {
+        return ModBlocks.BLOCKS.getEntries().stream().map(Holder::value)::iterator;
+    }
+}
