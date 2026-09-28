@@ -27,7 +27,7 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
     @Override
     protected void generate() {
         for (DeferredBlock<Block> trim : ModBlocks.TRIMS.values()) {
-            add(trim.get(), this::createTrimDrops);
+            dropSelf(trim.get());
         }
     }
 

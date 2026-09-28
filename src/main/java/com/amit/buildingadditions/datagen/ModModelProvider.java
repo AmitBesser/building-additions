@@ -2,7 +2,9 @@ package com.amit.buildingadditions.datagen;
 
 import com.amit.buildingadditions.BuildingAdditions;
 import com.amit.buildingadditions.block.ModBlocks;
+import com.amit.buildingadditions.block.custom.CandleHolder;
 import com.amit.buildingadditions.block.custom.TrimBlock;
+import com.amit.buildingadditions.block.custom.WallCandleHolder;
 import com.mojang.math.Quadrant;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -11,10 +13,14 @@ import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
+import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
+import net.minecraft.client.data.models.model.TexturedModel;
+import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.client.renderer.block.dispatch.VariantMutator;
 import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
@@ -32,7 +38,7 @@ public class ModModelProvider extends ModelProvider {
     @Override
     protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
         for (Map.Entry<WoodType, DeferredBlock<Block>> entry : ModBlocks.TRIMS.entrySet()) {
-            generateTrim(blockModels, entry.getValue().get(), Identifier.withDefaultNamespace("block/stripped_" + entry.getKey().name() + "_log"));
+            generateTrim(blockModels, entry.getValue().get(), Identifier.withDefaultNamespace("block/" + entry.getKey().name() + "_planks"));
         }
     }
 
@@ -46,7 +52,6 @@ public class ModModelProvider extends ModelProvider {
     private void generateTrim(BlockModelGenerators blockModelGenerators, Block block, Identifier textureId) {
         TextureMapping mapping = new TextureMapping().put(TextureSlot.TEXTURE, new Material(textureId));
 
-        // 2. Generate and output the 5 concrete models for this specific block
         Identifier trimModelId = ModModelTemplates.TRIM.createWithSuffix(
                 block, "", mapping, blockModelGenerators.modelOutput
         );
@@ -69,7 +74,6 @@ public class ModModelProvider extends ModelProvider {
         MultiVariant deadend = BlockModelGenerators.plainVariant(deadendModelId);
         MultiVariant full = BlockModelGenerators.plainVariant(fullModelId);
 
-        // 4. Register the blockstate definition
         blockModelGenerators.blockStateOutput.accept(
                 createTrim(block, trim, corner, corridor, deadend, full)
         );
@@ -88,22 +92,22 @@ public class ModModelProvider extends ModelProvider {
                         PropertyDispatch.initial(TrimBlock.NORTH, TrimBlock.EAST, TrimBlock.SOUTH, TrimBlock.WEST)
                                 .select(false, false, false, false, trim)
                                 .select(true,  false, false, false, trim)
-                                .select(false, true,  false, false, trim.with(Y_ROT_90).with(UV_LOCK))
-                                .select(false, false, true,  false, trim.with(Y_ROT_180).with(UV_LOCK))
-                                .select(false, false, false, true,  trim.with(Y_ROT_270).with(UV_LOCK))
+                                .select(false, true,  false, false, trim.with(Y_ROT_90))
+                                .select(false, false, true,  false, trim.with(Y_ROT_180))
+                                .select(false, false, false, true,  trim.with(Y_ROT_270))
 
                                 .select(true,  true,  false, false, corner)
-                                .select(false, true,  true,  false, corner.with(Y_ROT_90).with(UV_LOCK))
-                                .select(false, false, true,  true,  corner.with(Y_ROT_180).with(UV_LOCK))
-                                .select(true,  false, false, true,  corner.with(Y_ROT_270).with(UV_LOCK))
+                                .select(false, true,  true,  false, corner.with(Y_ROT_90))
+                                .select(false, false, true,  true,  corner.with(Y_ROT_180))
+                                .select(true,  false, false, true,  corner.with(Y_ROT_270))
 
                                 .select(true,  false, true,  false, corridor)
-                                .select(false, true,  false, true,  corridor.with(Y_ROT_90).with(UV_LOCK))
+                                .select(false, true,  false, true,  corridor.with(Y_ROT_90))
 
                                 .select(true,  true,  false, true,  deadend)
-                                .select(true,  true,  true,  false, deadend.with(Y_ROT_90).with(UV_LOCK))
-                                .select(false, true,  true,  true,  deadend.with(Y_ROT_180).with(UV_LOCK))
-                                .select(true,  false, true,  true,  deadend.with(Y_ROT_270).with(UV_LOCK))
+                                .select(true,  true,  true,  false, deadend.with(Y_ROT_90))
+                                .select(false, true,  true,  true,  deadend.with(Y_ROT_180))
+                                .select(true,  false, true,  true,  deadend.with(Y_ROT_270))
 
                                 .select(true,  true,  true,  true,  full)
                 );

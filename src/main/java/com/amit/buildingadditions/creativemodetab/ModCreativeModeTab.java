@@ -19,13 +19,13 @@ public class ModCreativeModeTab {
 
     public static final ResourceKey<CreativeModeTab> BUILDING_ADDITIONS = createKey("building_additions");
 
-    public static final Supplier<CreativeModeTab> BUILDING_ADDITIONS_TAB =CREATIVE_MODE_TABS.register(BUILDING_ADDITIONS.identifier().getPath(),
+    public static final Supplier<CreativeModeTab> BUILDING_ADDITIONS_TAB = CREATIVE_MODE_TABS.register(BUILDING_ADDITIONS.identifier().getPath(),
             () -> CreativeModeTab.builder()
                     .icon(() -> new ItemStack(ModBlocks.TRIMS.get(WoodType.OAK)))
                     .title(Component.translatable("buildingAdditions.itemGroup.blocks"))
                     .displayItems((itemDisplayParameters, output) -> {
-                        for(var trim : ModBlocks.TRIMS.values().stream().toList()) {
-                            output.accept(trim);
+                        for(WoodType woodType : ModBlocks.WOOD_TYPES) {
+                            output.accept(ModBlocks.TRIMS.get(woodType));
                         }
                     })
                     .build()

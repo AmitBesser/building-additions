@@ -1,7 +1,9 @@
 package com.amit.buildingadditions.block;
 
 import com.amit.buildingadditions.BuildingAdditions;
+import com.amit.buildingadditions.block.custom.CandleHolder;
 import com.amit.buildingadditions.block.custom.TrimBlock;
+import com.amit.buildingadditions.block.custom.WallCandleHolder;
 import com.amit.buildingadditions.item.ModItems;
 import net.minecraft.data.tags.VanillaBlockTagsProvider;
 import net.minecraft.world.item.BlockItem;
@@ -33,7 +35,10 @@ public class ModBlocks {
             WoodType.DARK_OAK,
             WoodType.MANGROVE,
             WoodType.CHERRY,
-            WoodType.PALE_OAK
+            WoodType.PALE_OAK,
+            WoodType.BAMBOO,
+            WoodType.CRIMSON,
+            WoodType.WARPED
     );
 
     public static final Map<WoodType, DeferredBlock<Block>> TRIMS = new HashMap<>();

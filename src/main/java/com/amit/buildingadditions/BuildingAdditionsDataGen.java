@@ -1,9 +1,6 @@
 package com.amit.buildingadditions;
 
-import com.amit.buildingadditions.datagen.ModBlockLootTableProvider;
-import com.amit.buildingadditions.datagen.ModBlockTagsProvider;
-import com.amit.buildingadditions.datagen.ModLangProvider;
-import com.amit.buildingadditions.datagen.ModModelProvider;
+import com.amit.buildingadditions.datagen.*;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
@@ -31,5 +28,6 @@ public class BuildingAdditionsDataGen {
 
         dataGenerator.addProvider(true, new ModLangProvider(packOutput, BuildingAdditions.MODID, "en_us"));
         dataGenerator.addProvider(true, new ModBlockTagsProvider(packOutput, lookupProvider));
+        dataGenerator.addProvider(true, new ModRecipeProvider.Runner(packOutput, lookupProvider));
     }
 }
