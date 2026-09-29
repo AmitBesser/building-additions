@@ -25,6 +25,7 @@ public class ModLangProvider extends LanguageProvider {
 
             add(entry.getValue().get(), name.substring(1) + " Trim");
         }
+        add(ModBlocks.PYRAMID.get(), "Pyramid");
         add(ModBlocks.CANDLE_HOLDER.get(), "Candle Holder");
         add(ModBlocks.WALL_CANDLE_HOLDER.get(), "Wall Candle Holder");
 

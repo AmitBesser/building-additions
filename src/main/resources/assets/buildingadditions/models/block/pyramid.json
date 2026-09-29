@@ -1,0 +1,10 @@
+{
+	"loader": "neoforge:obj",
+	"model": "buildingadditions:models/block/pyramid.obj",
+	"textures": {
+		"texture0": "minecraft:block/cobblestone",
+		"particle": "minecraft:block/cobblestone"
+	},
+	"flip_v": true,
+	"ambient_occlusion": true
+}

@@ -55,6 +55,7 @@ public class ModModelProvider extends ModelProvider {
                 )
         );
 
+        blockModels.createNonTemplateModelBlock(ModBlocks.PYRAMID.get());
     }
 
 

@@ -2,6 +2,7 @@ package com.amit.buildingadditions.block;
 
 import com.amit.buildingadditions.BuildingAdditions;
 import com.amit.buildingadditions.block.custom.CandleHolder;
+import com.amit.buildingadditions.block.custom.Pyramid;
 import com.amit.buildingadditions.block.custom.TrimBlock;
 import com.amit.buildingadditions.block.custom.WallCandleHolder;
 import com.amit.buildingadditions.item.ModItems;
@@ -28,6 +29,7 @@ public class ModBlocks {
 
     public static final DeferredBlock<Block> CANDLE_HOLDER = BLOCKS.registerBlock("candle_holder", properties -> new CandleHolder(properties));
     public static final DeferredBlock<Block> WALL_CANDLE_HOLDER = BLOCKS.registerBlock("wall_candle_holder", properties -> new WallCandleHolder(properties));
+    public static final DeferredBlock<Block> PYRAMID = registerBlock("pyramid", Pyramid::new);
 
     public static final List<WoodType> WOOD_TYPES = List.of(
             WoodType.OAK,

@@ -28,6 +28,7 @@ public class ModCreativeModeTab {
                             output.accept(ModBlocks.TRIMS.get(woodType));
                         }
                         output.accept(ModBlocks.CANDLE_HOLDER);
+                        output.accept(ModBlocks.PYRAMID);
                     })
                     .build()
             );
