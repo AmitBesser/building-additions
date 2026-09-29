@@ -25,6 +25,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.WoodType;
+import net.neoforged.neoforge.client.model.generators.loaders.ObjModelBuilder;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import org.spongepowered.asm.mixin.injection.struct.InjectorGroupInfo;
 
@@ -40,6 +41,20 @@ public class ModModelProvider extends ModelProvider {
         for (Map.Entry<WoodType, DeferredBlock<Block>> entry : ModBlocks.TRIMS.entrySet()) {
             generateTrim(blockModels, entry.getValue().get(), Identifier.withDefaultNamespace("block/" + entry.getKey().name() + "_planks"));
         }
+
+        blockModels.createNonTemplateModelBlock(ModBlocks.CANDLE_HOLDER.get());
+        Identifier modelLocation = ModelLocationUtils.getModelLocation(ModBlocks.WALL_CANDLE_HOLDER.get());
+        MultiVariant wallCandleHolder = BlockModelGenerators.plainVariant(modelLocation);
+        blockModels.blockStateOutput.accept(
+                MultiVariantGenerator.dispatch(ModBlocks.WALL_CANDLE_HOLDER.get()).with(
+                        PropertyDispatch.initial(WallCandleHolder.FACING)
+                                .select(Direction.NORTH, wallCandleHolder)
+                                .select(Direction.EAST, wallCandleHolder.with(Y_ROT_90))
+                                .select(Direction.SOUTH, wallCandleHolder.with(Y_ROT_180))
+                                .select(Direction.WEST, wallCandleHolder.with(Y_ROT_270))
+                )
+        );
+
     }
 
 

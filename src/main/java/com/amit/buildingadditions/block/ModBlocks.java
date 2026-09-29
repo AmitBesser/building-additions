@@ -26,6 +26,9 @@ import java.util.stream.Stream;
 public class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(BuildingAdditions.MODID);
 
+    public static final DeferredBlock<Block> CANDLE_HOLDER = BLOCKS.registerBlock("candle_holder", properties -> new CandleHolder(properties));
+    public static final DeferredBlock<Block> WALL_CANDLE_HOLDER = BLOCKS.registerBlock("wall_candle_holder", properties -> new WallCandleHolder(properties));
+
     public static final List<WoodType> WOOD_TYPES = List.of(
             WoodType.OAK,
             WoodType.SPRUCE,

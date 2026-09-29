@@ -29,6 +29,8 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         for (DeferredBlock<Block> trim : ModBlocks.TRIMS.values()) {
             dropSelf(trim.get());
         }
+        dropSelf(ModBlocks.CANDLE_HOLDER.get());
+        dropSelf(ModBlocks.WALL_CANDLE_HOLDER.get());
     }
 
     protected LootTable.Builder createTrimDrops(Block block) {

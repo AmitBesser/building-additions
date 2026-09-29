@@ -1,6 +1,7 @@
 package com.amit.buildingadditions.datagen;
 
 import com.amit.buildingadditions.block.ModBlocks;
+import com.amit.buildingadditions.item.ModItems;
 import net.minecraft.data.PackOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -24,6 +25,10 @@ public class ModLangProvider extends LanguageProvider {
 
             add(entry.getValue().get(), name.substring(1) + " Trim");
         }
+        add(ModBlocks.CANDLE_HOLDER.get(), "Candle Holder");
+        add(ModBlocks.WALL_CANDLE_HOLDER.get(), "Wall Candle Holder");
+
+        add(ModItems.CANDLE_HOLDER.get(), "Candle Holder");
 
         add("buildingAdditions.itemGroup.blocks", "Building Additions Blocks");
     }
