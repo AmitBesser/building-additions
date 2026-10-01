@@ -2,9 +2,8 @@ package com.amit.buildingadditions.datagen;
 
 import com.amit.buildingadditions.BuildingAdditions;
 import com.amit.buildingadditions.block.ModBlocks;
-import com.amit.buildingadditions.block.custom.CandleHolder;
-import com.amit.buildingadditions.block.custom.TrimBlock;
-import com.amit.buildingadditions.block.custom.WallCandleHolder;
+import com.amit.buildingadditions.block.custom.*;
+import com.amit.buildingadditions.item.ModItems;
 import com.mojang.math.Quadrant;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -13,10 +12,7 @@ import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
-import net.minecraft.client.data.models.model.ModelLocationUtils;
-import net.minecraft.client.data.models.model.TextureMapping;
-import net.minecraft.client.data.models.model.TextureSlot;
-import net.minecraft.client.data.models.model.TexturedModel;
+import net.minecraft.client.data.models.model.*;
 import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.client.renderer.block.dispatch.VariantMutator;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -24,6 +20,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.neoforged.neoforge.client.model.generators.loaders.ObjModelBuilder;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -42,9 +40,14 @@ public class ModModelProvider extends ModelProvider {
             generateTrim(blockModels, entry.getValue().get(), Identifier.withDefaultNamespace("block/" + entry.getKey().name() + "_planks"));
         }
 
+        for (Map.Entry<WoodType, DeferredBlock<Block>> entry : ModBlocks.TALL_DOORS.entrySet()) {
+            createDoor(blockModels, entry.getValue().get());
+            itemModels.generateFlatItem(ModItems.TALL_DOORS.get(entry.getKey()).get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        }
+
         blockModels.createNonTemplateModelBlock(ModBlocks.CANDLE_HOLDER.get());
-        Identifier modelLocation = ModelLocationUtils.getModelLocation(ModBlocks.WALL_CANDLE_HOLDER.get());
-        MultiVariant wallCandleHolder = BlockModelGenerators.plainVariant(modelLocation);
+        Identifier wallCandleModelLocation = ModelLocationUtils.getModelLocation(ModBlocks.WALL_CANDLE_HOLDER.get());
+        MultiVariant wallCandleHolder = BlockModelGenerators.plainVariant(wallCandleModelLocation);
         blockModels.blockStateOutput.accept(
                 MultiVariantGenerator.dispatch(ModBlocks.WALL_CANDLE_HOLDER.get()).with(
                         PropertyDispatch.initial(WallCandleHolder.FACING)
@@ -56,6 +59,18 @@ public class ModModelProvider extends ModelProvider {
         );
 
         blockModels.createNonTemplateModelBlock(ModBlocks.PYRAMID.get());
+
+        Identifier shuttersModelLocation = Identifier.fromNamespaceAndPath(BuildingAdditions.MODID, "block/dark_oak_shutters");
+        Identifier shuttersOpenModelLocation = Identifier.fromNamespaceAndPath(BuildingAdditions.MODID, "block/dark_oak_shutters_open");
+        MultiVariant shuttersClosed =  BlockModelGenerators.plainVariant(shuttersModelLocation);
+        MultiVariant shuttersOpen =  BlockModelGenerators.plainVariant(shuttersOpenModelLocation);
+        blockModels.blockStateOutput.accept(
+                MultiVariantGenerator.dispatch(ModBlocks.DARK_OAK_SHUTTERS.get()).with(
+                        PropertyDispatch.initial(BlockStateProperties.OPEN)
+                                .select(false, shuttersClosed)
+                                .select(true, shuttersOpen)
+                ).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING_ALT)
+        );
     }
 
 
@@ -126,6 +141,122 @@ public class ModModelProvider extends ModelProvider {
                                 .select(true,  false, true,  true,  deadend.with(Y_ROT_270))
 
                                 .select(true,  true,  true,  true,  full)
+                );
+    }
+
+    public void createDoor(BlockModelGenerators blockModelGenerators, Block door) {
+        TextureMapping mapping = tallDoor(door);
+        MultiVariant doorBottomLeft = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_BOTTOM_LEFT.create(door, mapping, blockModelGenerators.modelOutput));
+        MultiVariant doorBottomLeftOpen = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_BOTTOM_LEFT_OPEN.create(door, mapping, blockModelGenerators.modelOutput));
+        MultiVariant doorBottomRight = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_BOTTOM_RIGHT.create(door, mapping, blockModelGenerators.modelOutput));
+        MultiVariant doorBottomRightOpen = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_BOTTOM_RIGHT_OPEN.create(door, mapping, blockModelGenerators.modelOutput));
+
+        MultiVariant doorMiddleLeft = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_MIDDLE_LEFT.create(door, mapping, blockModelGenerators.modelOutput));
+        MultiVariant doorMiddleLeftOpen = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_MIDDLE_LEFT_OPEN.create(door, mapping, blockModelGenerators.modelOutput));
+        MultiVariant doorMiddleRight = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_MIDDLE_RIGHT.create(door, mapping, blockModelGenerators.modelOutput));
+        MultiVariant doorMiddleRightOpen = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_MIDDLE_RIGHT_OPEN.create(door, mapping, blockModelGenerators.modelOutput));
+
+        MultiVariant doorTopLeft = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_TOP_LEFT.create(door, mapping, blockModelGenerators.modelOutput));
+        MultiVariant doorTopLeftOpen = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_TOP_LEFT_OPEN.create(door, mapping, blockModelGenerators.modelOutput));
+        MultiVariant doorTopRight = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_TOP_RIGHT.create(door, mapping, blockModelGenerators.modelOutput));
+        MultiVariant doorTopRightOpen = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_TOP_RIGHT_OPEN.create(door, mapping, blockModelGenerators.modelOutput));
+        blockModelGenerators.blockStateOutput
+                .accept(
+                        createDoor(
+                                door,
+                                doorBottomLeft,
+                                doorBottomLeftOpen,
+                                doorBottomRight,
+                                doorBottomRightOpen,
+                                doorMiddleLeft,
+                                doorMiddleLeftOpen,
+                                doorMiddleRight,
+                                doorMiddleRightOpen,
+                                doorTopLeft,
+                                doorTopLeftOpen,
+                                doorTopRight,
+                                doorTopRightOpen
+                        )
+                );
+    }
+
+    public static TextureMapping tallDoor(Block block) {
+        return new TextureMapping().put(TextureSlot.TOP, TextureMapping.getBlockTexture(block, "_top")).put(ModModelTemplates.MIDDLE, TextureMapping.getBlockTexture(block, "_middle")).put(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(block, "_bottom"));
+    }
+
+    private static BlockModelDefinitionGenerator createDoor(
+            Block block,
+            MultiVariant bottomLeft,
+            MultiVariant bottomLeftOpen,
+            MultiVariant bottomRight,
+            MultiVariant bottomRightOpen,
+            MultiVariant middleLeft,
+            MultiVariant middleLeftOpen,
+            MultiVariant middleRight,
+            MultiVariant middleRightOpen,
+            MultiVariant topLeft,
+            MultiVariant topLeftOpen,
+            MultiVariant topRight,
+            MultiVariant topRightOpen
+    ) {
+        return MultiVariantGenerator.dispatch(block)
+                .with(
+                        PropertyDispatch.initial(
+                                        BlockStateProperties.HORIZONTAL_FACING,
+                                        TallDoorBlock.TRIPE_BLOCK_HALF,
+                                        BlockStateProperties.DOOR_HINGE,
+                                        BlockStateProperties.OPEN
+                                )
+                                .select(Direction.EAST, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.LEFT, false, bottomLeft)
+                                .select(Direction.SOUTH, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.LEFT, false, bottomLeft.with(Y_ROT_90))
+                                .select(Direction.WEST, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.LEFT, false, bottomLeft.with(Y_ROT_180))
+                                .select(Direction.NORTH, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.LEFT, false, bottomLeft.with(Y_ROT_270))
+                                .select(Direction.EAST, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.RIGHT, false, bottomRight)
+                                .select(Direction.SOUTH, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.RIGHT, false, bottomRight.with(Y_ROT_90))
+                                .select(Direction.WEST, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.RIGHT, false, bottomRight.with(Y_ROT_180))
+                                .select(Direction.NORTH, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.RIGHT, false, bottomRight.with(Y_ROT_270))
+                                .select(Direction.EAST, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.LEFT, true, bottomLeftOpen.with(Y_ROT_90))
+                                .select(Direction.SOUTH, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.LEFT, true, bottomLeftOpen.with(Y_ROT_180))
+                                .select(Direction.WEST, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.LEFT, true, bottomLeftOpen.with(Y_ROT_270))
+                                .select(Direction.NORTH, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.LEFT, true, bottomLeftOpen)
+                                .select(Direction.EAST, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.RIGHT, true, bottomRightOpen.with(Y_ROT_270))
+                                .select(Direction.SOUTH, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.RIGHT, true, bottomRightOpen)
+                                .select(Direction.WEST, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.RIGHT, true, bottomRightOpen.with(Y_ROT_90))
+                                .select(Direction.NORTH, TallDoorBlock.TripleBlockPart.LOWER, DoorHingeSide.RIGHT, true, bottomRightOpen.with(Y_ROT_180))
+
+                                .select(Direction.EAST, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.LEFT, false, middleLeft)
+                                .select(Direction.SOUTH, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.LEFT, false, middleLeft.with(Y_ROT_90))
+                                .select(Direction.WEST, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.LEFT, false, middleLeft.with(Y_ROT_180))
+                                .select(Direction.NORTH, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.LEFT, false, middleLeft.with(Y_ROT_270))
+                                .select(Direction.EAST, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.RIGHT, false, middleRight)
+                                .select(Direction.SOUTH, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.RIGHT, false, middleRight.with(Y_ROT_90))
+                                .select(Direction.WEST, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.RIGHT, false, middleRight.with(Y_ROT_180))
+                                .select(Direction.NORTH, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.RIGHT, false, middleRight.with(Y_ROT_270))
+                                .select(Direction.EAST, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.LEFT, true, middleLeftOpen.with(Y_ROT_90))
+                                .select(Direction.SOUTH, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.LEFT, true, middleLeftOpen.with(Y_ROT_180))
+                                .select(Direction.WEST, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.LEFT, true, middleLeftOpen.with(Y_ROT_270))
+                                .select(Direction.NORTH, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.LEFT, true, middleLeftOpen)
+                                .select(Direction.EAST, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.RIGHT, true, middleRightOpen.with(Y_ROT_270))
+                                .select(Direction.SOUTH, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.RIGHT, true, middleRightOpen)
+                                .select(Direction.WEST, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.RIGHT, true, middleRightOpen.with(Y_ROT_90))
+                                .select(Direction.NORTH, TallDoorBlock.TripleBlockPart.MIDDLE, DoorHingeSide.RIGHT, true, middleRightOpen.with(Y_ROT_180))
+
+                                .select(Direction.EAST, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.LEFT, false, topLeft)
+                                .select(Direction.SOUTH, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.LEFT, false, topLeft.with(Y_ROT_90))
+                                .select(Direction.WEST, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.LEFT, false, topLeft.with(Y_ROT_180))
+                                .select(Direction.NORTH, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.LEFT, false, topLeft.with(Y_ROT_270))
+                                .select(Direction.EAST, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.RIGHT, false, topRight)
+                                .select(Direction.SOUTH, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.RIGHT, false, topRight.with(Y_ROT_90))
+                                .select(Direction.WEST, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.RIGHT, false, topRight.with(Y_ROT_180))
+                                .select(Direction.NORTH, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.RIGHT, false, topRight.with(Y_ROT_270))
+                                .select(Direction.EAST, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.LEFT, true, topLeftOpen.with(Y_ROT_90))
+                                .select(Direction.SOUTH, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.LEFT, true, topLeftOpen.with(Y_ROT_180))
+                                .select(Direction.WEST, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.LEFT, true, topLeftOpen.with(Y_ROT_270))
+                                .select(Direction.NORTH, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.LEFT, true, topLeftOpen)
+                                .select(Direction.EAST, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.RIGHT, true, topRightOpen.with(Y_ROT_270))
+                                .select(Direction.SOUTH, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.RIGHT, true, topRightOpen)
+                                .select(Direction.WEST, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.RIGHT, true, topRightOpen.with(Y_ROT_90))
+                                .select(Direction.NORTH, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.RIGHT, true, topRightOpen.with(Y_ROT_180))
                 );
     }
 }

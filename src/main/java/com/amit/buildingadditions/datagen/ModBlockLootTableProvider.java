@@ -1,6 +1,7 @@
 package com.amit.buildingadditions.datagen;
 
 import com.amit.buildingadditions.block.ModBlocks;
+import com.amit.buildingadditions.block.custom.TallDoorBlock;
 import com.amit.buildingadditions.block.custom.TrimBlock;
 import net.minecraft.advancements.predicates.StatePropertiesPredicate;
 import net.minecraft.core.Holder;
@@ -8,13 +9,16 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
 import java.util.Set;
@@ -29,9 +33,19 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         for (DeferredBlock<Block> trim : ModBlocks.TRIMS.values()) {
             dropSelf(trim.get());
         }
+        for (DeferredBlock<Block> tallDoor : ModBlocks.TALL_DOORS.values()) {
+            add(tallDoor.get(), this::createTallDoorTable);
+        }
         dropSelf(ModBlocks.CANDLE_HOLDER.get());
         dropSelf(ModBlocks.WALL_CANDLE_HOLDER.get());
         dropSelf(ModBlocks.PYRAMID.get());
+        dropSelf(ModBlocks.DARK_OAK_SHUTTERS.get());
+
+
+    }
+
+    protected LootTable.Builder createTallDoorTable(Block block) {
+        return this.createSinglePropConditionTable(block, TallDoorBlock.PART, TallDoorBlock.TripleBlockPart.LOWER);
     }
 
     protected LootTable.Builder createTrimDrops(Block block) {

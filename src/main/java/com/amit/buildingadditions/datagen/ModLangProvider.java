@@ -22,8 +22,11 @@ public class ModLangProvider extends LanguageProvider {
     protected void addTranslations() {
         for (Map.Entry<WoodType, DeferredBlock<Block>> entry : ModBlocks.TRIMS.entrySet()) {
             String name = Arrays.stream(entry.getKey().name().split("_")).map(str -> str.substring(0,1).toUpperCase() + str.substring(1)).reduce("", (s1, s2) -> s1 + " " + s2);
-
             add(entry.getValue().get(), name.substring(1) + " Trim");
+        }
+        for (Map.Entry<WoodType, DeferredBlock<Block>> entry : ModBlocks.TALL_DOORS.entrySet()) {
+            String name = Arrays.stream(entry.getKey().name().split("_")).map(str -> str.substring(0,1).toUpperCase() + str.substring(1)).reduce("", (s1, s2) -> s1 + " " + s2);
+            add(entry.getValue().get(), name.substring(1) + " Tall Door");
         }
         add(ModBlocks.PYRAMID.get(), "Pyramid");
         add(ModBlocks.CANDLE_HOLDER.get(), "Candle Holder");
