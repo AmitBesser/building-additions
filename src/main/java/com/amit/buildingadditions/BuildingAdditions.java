@@ -1,6 +1,7 @@
 package com.amit.buildingadditions;
 
 import com.amit.buildingadditions.block.ModBlocks;
+import com.amit.buildingadditions.block.entity.ModBlockEntities;
 import com.amit.buildingadditions.creativemodetab.ModCreativeModeTab;
 import com.amit.buildingadditions.item.ModItems;
 import org.slf4j.Logger;
@@ -19,6 +20,7 @@ public class BuildingAdditions {
     public BuildingAdditions(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
+        ModBlockEntities.register(modEventBus);
         ModCreativeModeTab.register(modEventBus);
     }
 }

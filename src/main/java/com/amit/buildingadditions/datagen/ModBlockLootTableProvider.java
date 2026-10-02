@@ -39,6 +39,8 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.CANDLE_HOLDER.get());
         dropSelf(ModBlocks.WALL_CANDLE_HOLDER.get());
         dropSelf(ModBlocks.PYRAMID.get());
+        dropSelf(ModBlocks.CRYSTAL.get());
+        dropSelf(ModBlocks.SHIELD.get());
         dropSelf(ModBlocks.DARK_OAK_SHUTTERS.get());
 
 

@@ -30,6 +30,8 @@ public class ModCreativeModeTab {
                         }
                         output.accept(ModBlocks.CANDLE_HOLDER);
                         output.accept(ModBlocks.PYRAMID);
+                        output.accept(ModBlocks.CRYSTAL);
+                        output.accept(ModBlocks.SHIELD);
                         output.accept(ModBlocks.DARK_OAK_SHUTTERS);
                     })
                     .build()

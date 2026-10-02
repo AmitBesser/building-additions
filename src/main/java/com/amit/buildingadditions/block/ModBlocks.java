@@ -29,6 +29,8 @@ public class ModBlocks {
     public static final DeferredBlock<Block> CANDLE_HOLDER = BLOCKS.registerBlock("candle_holder", properties -> new CandleHolder(properties));
     public static final DeferredBlock<Block> WALL_CANDLE_HOLDER = BLOCKS.registerBlock("wall_candle_holder", properties -> new WallCandleHolder(properties));
     public static final DeferredBlock<Block> PYRAMID = registerBlock("pyramid", Pyramid::new);
+    public static final DeferredBlock<Block> CRYSTAL = registerBlock("crystal", CrystalBlock::new);
+    public static final DeferredBlock<Block> SHIELD = registerBlock("shield", ShieldBlock::new);
 
     public static final DeferredBlock<Block> DARK_OAK_SHUTTERS = registerBlock("dark_oak_shutters", ShuttersBlock::new);
 

@@ -59,6 +59,8 @@ public class ModModelProvider extends ModelProvider {
         );
 
         blockModels.createNonTemplateModelBlock(ModBlocks.PYRAMID.get());
+        blockModels.createNonTemplateModelBlock(ModBlocks.CRYSTAL.get());
+        blockModels.createNonTemplateModelBlock(ModBlocks.SHIELD.get());
 
         Identifier shuttersModelLocation = Identifier.fromNamespaceAndPath(BuildingAdditions.MODID, "block/dark_oak_shutters");
         Identifier shuttersOpenModelLocation = Identifier.fromNamespaceAndPath(BuildingAdditions.MODID, "block/dark_oak_shutters_open");
