@@ -32,8 +32,6 @@ public class ModBlocks {
     public static final DeferredBlock<Block> CRYSTAL = registerBlock("crystal", CrystalBlock::new);
     public static final DeferredBlock<Block> SHIELD = registerBlock("shield", ShieldBlock::new);
 
-    public static final DeferredBlock<Block> DARK_OAK_SHUTTERS = registerBlock("dark_oak_shutters", ShuttersBlock::new);
-
     public static final List<WoodType> WOOD_TYPES = List.of(
             WoodType.OAK,
             WoodType.SPRUCE,
@@ -51,6 +49,7 @@ public class ModBlocks {
 
     public static final Map<WoodType, DeferredBlock<Block>> TRIMS = new HashMap<>();
     public static final Map<WoodType, DeferredBlock<Block>> TALL_DOORS = new HashMap<>();
+    public static final Map<WoodType, DeferredBlock<Block>> SHUTTERS = new HashMap<>();
 
 
     private static void registerTallDoors() {
@@ -66,6 +65,20 @@ public class ModBlocks {
                     .sound(SoundType.WOOD)
             ));
             TALL_DOORS.put(woodType, tallDoor);
+        });
+    }
+
+    private static void registerShutters() {
+        WOOD_TYPES.forEach(woodType -> {
+            String name =  woodType.name() + "_shutters";
+            DeferredBlock<Block> shutter = registerBlock(name, properties -> new ShuttersBlock(woodType.setType(), properties
+                    .mapColor(BuiltInRegistries.BLOCK.get(Identifier.withDefaultNamespace(woodType.name() + "_planks")).get().value().defaultMapColor())
+                    .forceSolidOn()
+                    .instrument(NoteBlockInstrument.BASS)
+                    .strength(2.0F, 3.0F)
+                    .ignitedByLava()
+            ));
+            SHUTTERS.put(woodType, shutter);
         });
     }
 
@@ -91,5 +104,6 @@ public class ModBlocks {
         BLOCKS.register(eventBus);
         registerTrims();
         registerTallDoors();
+        registerShutters();
     }
 }

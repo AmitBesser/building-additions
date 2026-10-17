@@ -1,6 +1,7 @@
 package com.amit.buildingadditions.block.custom;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
@@ -17,10 +18,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockSetType;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -34,7 +32,11 @@ import org.jspecify.annotations.Nullable;
 import java.util.Map;
 
 public class ShuttersBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<ShuttersBlock> CODEC = simpleCodec(ShuttersBlock::new);
+
+    public static final MapCodec<ShuttersBlock>  CODEC = RecordCodecBuilder.mapCodec(
+            i -> i.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter(ShuttersBlock::type), propertiesCodec()).apply(i, ShuttersBlock::new)
+    );
+
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     private final BlockSetType type;
 
@@ -49,9 +51,9 @@ public class ShuttersBlock extends HorizontalDirectionalBlock {
         return CODEC;
     }
 
-    public ShuttersBlock(Properties properties) {
+    public ShuttersBlock(BlockSetType blockSetType, Properties properties) {
         super(properties);
-        this.type = BlockSetType.DARK_OAK;
+        this.type = blockSetType;
         this.registerDefaultState(
                 this.stateDefinition
                         .any()
@@ -92,9 +94,9 @@ public class ShuttersBlock extends HorizontalDirectionalBlock {
         BlockState state = this.defaultBlockState();
         Direction clickedFace = context.getClickedFace();
         if (!context.replacingClickedOnBlock() && clickedFace.getAxis().isHorizontal()) {
-            state = state.setValue(FACING, clickedFace);
+            state = state.setValue(FACING, clickedFace.getOpposite());
         } else {
-            state = state.setValue(FACING, context.getHorizontalDirection().getOpposite());
+            state = state.setValue(FACING, context.getHorizontalDirection());
         }
 
         return state;
@@ -127,5 +129,9 @@ public class ShuttersBlock extends HorizontalDirectionalBlock {
     @Override
     protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
         return Shapes.empty();
+    }
+
+    public BlockSetType type() {
+        return this.type;
     }
 }

@@ -36,6 +36,18 @@ public class ModModelTemplates {
             TextureSlot.TEXTURE
     );
 
+    public static final ModelTemplate SHUTTER = new ModelTemplate(
+            Optional.of(Identifier.fromNamespaceAndPath(BuildingAdditions.MODID, "block/shutters")),
+            Optional.empty(),
+            TextureSlot.TEXTURE
+    );
+
+    public static final ModelTemplate SHUTTER_OPEN = new ModelTemplate(
+            Optional.of(Identifier.fromNamespaceAndPath(BuildingAdditions.MODID, "block/shutters_open")),
+            Optional.empty(),
+            TextureSlot.TEXTURE
+    );
+
     public static final TextureSlot MIDDLE = TextureSlot.create("middle", TextureSlot.END);
 
     public static final ModelTemplate DOOR_BOTTOM_LEFT = ModelTemplates.create("door_bottom_left", "_bottom_left", TextureSlot.TOP, MIDDLE, TextureSlot.BOTTOM);

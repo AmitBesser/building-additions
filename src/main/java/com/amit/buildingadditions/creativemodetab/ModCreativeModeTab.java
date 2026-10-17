@@ -27,12 +27,12 @@ public class ModCreativeModeTab {
                         for(WoodType woodType : ModBlocks.WOOD_TYPES) {
                             output.accept(ModBlocks.TRIMS.get(woodType));
                             output.accept(ModBlocks.TALL_DOORS.get(woodType));
+                            output.accept(ModBlocks.SHUTTERS.get(woodType));
                         }
                         output.accept(ModBlocks.CANDLE_HOLDER);
                         output.accept(ModBlocks.PYRAMID);
                         output.accept(ModBlocks.CRYSTAL);
                         output.accept(ModBlocks.SHIELD);
-                        output.accept(ModBlocks.DARK_OAK_SHUTTERS);
                     })
                     .build()
             );

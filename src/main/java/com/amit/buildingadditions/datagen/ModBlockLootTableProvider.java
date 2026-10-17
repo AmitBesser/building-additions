@@ -1,5 +1,6 @@
 package com.amit.buildingadditions.datagen;
 
+import com.amit.buildingadditions.BuildingAdditions;
 import com.amit.buildingadditions.block.ModBlocks;
 import com.amit.buildingadditions.block.custom.TallDoorBlock;
 import com.amit.buildingadditions.block.custom.TrimBlock;
@@ -36,12 +37,15 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         for (DeferredBlock<Block> tallDoor : ModBlocks.TALL_DOORS.values()) {
             add(tallDoor.get(), this::createTallDoorTable);
         }
+        for (DeferredBlock<Block> shutter : ModBlocks.SHUTTERS.values()) {
+            dropSelf(shutter.get());
+        }
+
         dropSelf(ModBlocks.CANDLE_HOLDER.get());
         dropSelf(ModBlocks.WALL_CANDLE_HOLDER.get());
         dropSelf(ModBlocks.PYRAMID.get());
         dropSelf(ModBlocks.CRYSTAL.get());
         dropSelf(ModBlocks.SHIELD.get());
-        dropSelf(ModBlocks.DARK_OAK_SHUTTERS.get());
 
 
     }

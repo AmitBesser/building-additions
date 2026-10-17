@@ -45,6 +45,10 @@ public class ModModelProvider extends ModelProvider {
             itemModels.generateFlatItem(ModItems.TALL_DOORS.get(entry.getKey()).get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         }
 
+        for (Map.Entry<WoodType, DeferredBlock<Block>> entry : ModBlocks.SHUTTERS.entrySet()) {
+            generateShutter(blockModels, entry.getValue().get(), Identifier.fromNamespaceAndPath(BuildingAdditions.MODID, "block/" + entry.getKey().name() + "_shutters"));
+        }
+
         blockModels.createNonTemplateModelBlock(ModBlocks.CANDLE_HOLDER.get());
         Identifier wallCandleModelLocation = ModelLocationUtils.getModelLocation(ModBlocks.WALL_CANDLE_HOLDER.get());
         MultiVariant wallCandleHolder = BlockModelGenerators.plainVariant(wallCandleModelLocation);
@@ -62,19 +66,29 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createNonTemplateModelBlock(ModBlocks.CRYSTAL.get());
         blockModels.createNonTemplateModelBlock(ModBlocks.SHIELD.get());
 
-        Identifier shuttersModelLocation = Identifier.fromNamespaceAndPath(BuildingAdditions.MODID, "block/dark_oak_shutters");
-        Identifier shuttersOpenModelLocation = Identifier.fromNamespaceAndPath(BuildingAdditions.MODID, "block/dark_oak_shutters_open");
-        MultiVariant shuttersClosed =  BlockModelGenerators.plainVariant(shuttersModelLocation);
-        MultiVariant shuttersOpen =  BlockModelGenerators.plainVariant(shuttersOpenModelLocation);
-        blockModels.blockStateOutput.accept(
-                MultiVariantGenerator.dispatch(ModBlocks.DARK_OAK_SHUTTERS.get()).with(
+
+
+    }
+
+    private static void generateShutter(BlockModelGenerators blockModelGenerators, Block block, Identifier textureId) {
+        TextureMapping mapping = new TextureMapping().put(TextureSlot.TEXTURE, new Material(textureId));
+
+        Identifier shuttersModelId = ModModelTemplates.SHUTTER.createWithSuffix(
+                block, "", mapping, blockModelGenerators.modelOutput
+        );
+        Identifier shuttersOpenModelId = ModModelTemplates.SHUTTER_OPEN.createWithSuffix(
+                block, "_open", mapping, blockModelGenerators.modelOutput
+        );
+        MultiVariant shuttersClosed =  BlockModelGenerators.plainVariant(shuttersModelId);
+        MultiVariant shuttersOpen =  BlockModelGenerators.plainVariant(shuttersOpenModelId);
+        blockModelGenerators.blockStateOutput.accept(
+                MultiVariantGenerator.dispatch(block).with(
                         PropertyDispatch.initial(BlockStateProperties.OPEN)
                                 .select(false, shuttersClosed)
                                 .select(true, shuttersOpen)
                 ).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING_ALT)
         );
     }
-
 
 
     private static final VariantMutator UV_LOCK = VariantMutator.UV_LOCK.withValue(true);

@@ -21,13 +21,21 @@ public class ModLangProvider extends LanguageProvider {
     @Override
     protected void addTranslations() {
         for (Map.Entry<WoodType, DeferredBlock<Block>> entry : ModBlocks.TRIMS.entrySet()) {
-            String name = Arrays.stream(entry.getKey().name().split("_")).map(str -> str.substring(0,1).toUpperCase() + str.substring(1)).reduce("", (s1, s2) -> s1 + " " + s2);
+            String name = CamelCase(entry.getKey().name());
             add(entry.getValue().get(), name.substring(1) + " Trim");
         }
+
         for (Map.Entry<WoodType, DeferredBlock<Block>> entry : ModBlocks.TALL_DOORS.entrySet()) {
-            String name = Arrays.stream(entry.getKey().name().split("_")).map(str -> str.substring(0,1).toUpperCase() + str.substring(1)).reduce("", (s1, s2) -> s1 + " " + s2);
+            String name = CamelCase(entry.getKey().name());
             add(entry.getValue().get(), name.substring(1) + " Tall Door");
+            add(entry.getValue().asItem(), name.substring(1) + " Tall Door");
         }
+
+        for (Map.Entry<WoodType, DeferredBlock<Block>> entry : ModBlocks.SHUTTERS.entrySet()) {
+            String name = CamelCase(entry.getKey().name());
+            add(entry.getValue().get(), name.substring(1) + " Shutters");
+        }
+
         add(ModBlocks.PYRAMID.get(), "Pyramid");
         add(ModBlocks.CANDLE_HOLDER.get(), "Candle Holder");
         add(ModBlocks.WALL_CANDLE_HOLDER.get(), "Wall Candle Holder");
@@ -35,5 +43,9 @@ public class ModLangProvider extends LanguageProvider {
         add(ModItems.CANDLE_HOLDER.get(), "Candle Holder");
 
         add("buildingAdditions.itemGroup.blocks", "Building Additions Blocks");
+    }
+
+    private String CamelCase(String string) {
+        return Arrays.stream(string.split("_")).map(str -> str.substring(0,1).toUpperCase() + str.substring(1)).reduce("", (s1, s2) -> s1 + " " + s2);
     }
 }
