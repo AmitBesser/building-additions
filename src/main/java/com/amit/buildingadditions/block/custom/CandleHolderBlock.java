@@ -8,7 +8,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class CandleHolder extends Block {
+public class CandleHolderBlock extends Block {
     public static final VoxelShape SHAPE = Shapes.or(
             Block.box(4, 0, 4, 12, 1, 12),
             Block.box(6, 6, 6, 10, 7, 10),
@@ -19,7 +19,7 @@ public class CandleHolder extends Block {
             Block.box(7, 4, 7, 9, 14, 9)
     );
 
-    public CandleHolder(Properties properties) {
+    public CandleHolderBlock(Properties properties) {
         super(properties);
     }
 

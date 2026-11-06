@@ -47,6 +47,23 @@ public class ModModelTemplates {
             Optional.empty(),
             TextureSlot.TEXTURE
     );
+    public static final ModelTemplate PLANTER_CROSS_1 = new ModelTemplate(
+            Optional.of(Identifier.fromNamespaceAndPath(BuildingAdditions.MODID, "block/planter_cross_1")),
+            Optional.empty(),
+            TextureSlot.PLANT
+    );
+
+    public static final ModelTemplate PLANTER_CROSS_2 = new ModelTemplate(
+            Optional.of(Identifier.fromNamespaceAndPath(BuildingAdditions.MODID, "block/planter_cross_2")),
+            Optional.empty(),
+            TextureSlot.PLANT
+    );
+
+    public static final ModelTemplate PLANTER_CROSS_3 = new ModelTemplate(
+            Optional.of(Identifier.fromNamespaceAndPath(BuildingAdditions.MODID, "block/planter_cross_3")),
+            Optional.empty(),
+            TextureSlot.PLANT
+    );
 
     public static final TextureSlot MIDDLE = TextureSlot.create("middle", TextureSlot.END);
 

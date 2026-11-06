@@ -13,19 +13,14 @@ import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerato
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
 import net.minecraft.client.data.models.model.*;
-import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.client.renderer.block.dispatch.VariantMutator;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DoorHingeSide;
-import net.minecraft.world.level.block.state.properties.WoodType;
-import net.neoforged.neoforge.client.model.generators.loaders.ObjModelBuilder;
+import net.minecraft.world.level.block.state.properties.*;
 import net.neoforged.neoforge.registries.DeferredBlock;
-import org.spongepowered.asm.mixin.injection.struct.InjectorGroupInfo;
 
 import java.util.Map;
 
@@ -41,7 +36,7 @@ public class ModModelProvider extends ModelProvider {
         }
 
         for (Map.Entry<WoodType, DeferredBlock<Block>> entry : ModBlocks.TALL_DOORS.entrySet()) {
-            createDoor(blockModels, entry.getValue().get());
+            generateDoor(blockModels, entry.getValue().get());
             itemModels.generateFlatItem(ModItems.TALL_DOORS.get(entry.getKey()).get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         }
 
@@ -49,7 +44,12 @@ public class ModModelProvider extends ModelProvider {
             generateShutter(blockModels, entry.getValue().get(), Identifier.fromNamespaceAndPath(BuildingAdditions.MODID, "block/" + entry.getKey().name() + "_shutters"));
         }
 
+        for (Map.Entry<Block, DeferredBlock<Block>> entry : ModBlocks.PLANTERS.entrySet()) {
+            generatePlanter(blockModels, entry.getKey(), entry.getValue().get());
+        }
+
         blockModels.createNonTemplateModelBlock(ModBlocks.CANDLE_HOLDER.get());
+
         Identifier wallCandleModelLocation = ModelLocationUtils.getModelLocation(ModBlocks.WALL_CANDLE_HOLDER.get());
         MultiVariant wallCandleHolder = BlockModelGenerators.plainVariant(wallCandleModelLocation);
         blockModels.blockStateOutput.accept(
@@ -62,10 +62,26 @@ public class ModModelProvider extends ModelProvider {
                 )
         );
 
+        Identifier planterModelLocation = ModelLocationUtils.getModelLocation(ModBlocks.PLANTER.get());
+        MultiVariant planterModel = BlockModelGenerators.plainVariant(planterModelLocation);
+        blockModels.blockStateOutput.accept(
+                MultiVariantGenerator.dispatch(ModBlocks.PLANTER.get()).with(
+                        PropertyDispatch.initial(PlanterBlock.FACING)
+                                .select(Direction.NORTH, planterModel)
+                                .select(Direction.EAST, planterModel.with(Y_ROT_90))
+                                .select(Direction.SOUTH, planterModel.with(Y_ROT_180))
+                                .select(Direction.WEST, planterModel.with(Y_ROT_270))
+                )
+        );
+
+        BuildingAdditions.LOGGER.info("Planter as Item" + ModBlocks.PLANTER.get().asItem());
+        itemModels.generateFlatItem(ModBlocks.PLANTER.get().asItem(), ModelTemplates.FLAT_HANDHELD_ITEM);
+
+
+
         blockModels.createNonTemplateModelBlock(ModBlocks.PYRAMID.get());
         blockModels.createNonTemplateModelBlock(ModBlocks.CRYSTAL.get());
         blockModels.createNonTemplateModelBlock(ModBlocks.SHIELD.get());
-
 
 
     }
@@ -160,7 +176,7 @@ public class ModModelProvider extends ModelProvider {
                 );
     }
 
-    public void createDoor(BlockModelGenerators blockModelGenerators, Block door) {
+    public void generateDoor(BlockModelGenerators blockModelGenerators, Block door) {
         TextureMapping mapping = tallDoor(door);
         MultiVariant doorBottomLeft = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_BOTTOM_LEFT.create(door, mapping, blockModelGenerators.modelOutput));
         MultiVariant doorBottomLeftOpen = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_BOTTOM_LEFT_OPEN.create(door, mapping, blockModelGenerators.modelOutput));
@@ -178,7 +194,7 @@ public class ModModelProvider extends ModelProvider {
         MultiVariant doorTopRightOpen = BlockModelGenerators.plainVariant(ModModelTemplates.DOOR_TOP_RIGHT_OPEN.create(door, mapping, blockModelGenerators.modelOutput));
         blockModelGenerators.blockStateOutput
                 .accept(
-                        createDoor(
+                        generateDoor(
                                 door,
                                 doorBottomLeft,
                                 doorBottomLeftOpen,
@@ -200,7 +216,7 @@ public class ModModelProvider extends ModelProvider {
         return new TextureMapping().put(TextureSlot.TOP, TextureMapping.getBlockTexture(block, "_top")).put(ModModelTemplates.MIDDLE, TextureMapping.getBlockTexture(block, "_middle")).put(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(block, "_bottom"));
     }
 
-    private static BlockModelDefinitionGenerator createDoor(
+    private static BlockModelDefinitionGenerator generateDoor(
             Block block,
             MultiVariant bottomLeft,
             MultiVariant bottomLeftOpen,
@@ -274,5 +290,44 @@ public class ModModelProvider extends ModelProvider {
                                 .select(Direction.WEST, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.RIGHT, true, topRightOpen.with(Y_ROT_90))
                                 .select(Direction.NORTH, TallDoorBlock.TripleBlockPart.UPPER, DoorHingeSide.RIGHT, true, topRightOpen.with(Y_ROT_180))
                 );
+    }
+
+    public void generatePlanter(BlockModelGenerators blockModelGenerators, Block plant, Block planter) {
+        TextureMapping planterTexture = new TextureMapping().put(TextureSlot.PLANT, TextureMapping.getBlockTexture(plant));
+
+        Identifier planterModelLocation = ModelLocationUtils.getModelLocation(ModBlocks.PLANTER.get());
+        MultiVariant planterModel = BlockModelGenerators.plainVariant(planterModelLocation);
+
+        MultiVariant planterModelCross1 = BlockModelGenerators.plainVariant(
+                ModModelTemplates.PLANTER_CROSS_1.createWithSuffix(planter, "_1", planterTexture, blockModelGenerators.modelOutput)
+        );
+        MultiVariant planterModelCross2 = BlockModelGenerators.plainVariant(
+                ModModelTemplates.PLANTER_CROSS_2.createWithSuffix(planter, "_2", planterTexture, blockModelGenerators.modelOutput)
+        );
+        MultiVariant planterModelCross3 = BlockModelGenerators.plainVariant(
+                ModModelTemplates.PLANTER_CROSS_3.createWithSuffix(planter, "_3", planterTexture, blockModelGenerators.modelOutput)
+        );
+
+        blockModelGenerators.blockStateOutput.accept(
+                MultiVariantGenerator.dispatch(planter).with(
+                        PropertyDispatch.initial(PlanterBlock.FACING, PlanterBlock.AMOUNT)
+                                .select(Direction.NORTH, 0, planterModel)
+                                .select(Direction.EAST, 0, planterModel.with(Y_ROT_90))
+                                .select(Direction.SOUTH, 0, planterModel.with(Y_ROT_180))
+                                .select(Direction.WEST, 0, planterModel.with(Y_ROT_270))
+                                .select(Direction.NORTH, 1, planterModelCross1)
+                                .select(Direction.EAST, 1, planterModelCross1.with(Y_ROT_90))
+                                .select(Direction.SOUTH, 1, planterModelCross1.with(Y_ROT_180))
+                                .select(Direction.WEST, 1, planterModelCross1.with(Y_ROT_270))
+                                .select(Direction.NORTH, 2, planterModelCross2)
+                                .select(Direction.EAST, 2, planterModelCross2.with(Y_ROT_90))
+                                .select(Direction.SOUTH, 2, planterModelCross2.with(Y_ROT_180))
+                                .select(Direction.WEST, 2, planterModelCross2.with(Y_ROT_270))
+                                .select(Direction.NORTH, 3, planterModelCross3)
+                                .select(Direction.EAST, 3, planterModelCross3.with(Y_ROT_90))
+                                .select(Direction.SOUTH, 3, planterModelCross3.with(Y_ROT_180))
+                                .select(Direction.WEST, 3, planterModelCross3.with(Y_ROT_270))
+                )
+        );
     }
 }

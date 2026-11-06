@@ -45,7 +45,7 @@ public class ModLangProvider extends LanguageProvider {
         add("buildingAdditions.itemGroup.blocks", "Building Additions Blocks");
     }
 
-    private String CamelCase(String string) {
+    public static String CamelCase(String string) {
         return Arrays.stream(string.split("_")).map(str -> str.substring(0,1).toUpperCase() + str.substring(1)).reduce("", (s1, s2) -> s1 + " " + s2);
     }
 }

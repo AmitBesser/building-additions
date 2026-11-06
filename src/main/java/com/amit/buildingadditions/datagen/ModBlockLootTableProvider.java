@@ -22,6 +22,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
+import java.util.Map;
 import java.util.Set;
 
 public class ModBlockLootTableProvider extends BlockLootSubProvider {
@@ -46,7 +47,11 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.PYRAMID.get());
         dropSelf(ModBlocks.CRYSTAL.get());
         dropSelf(ModBlocks.SHIELD.get());
+        dropSelf(ModBlocks.PLANTER.get());
 
+        for (Map.Entry<Block, DeferredBlock<Block>> entry : ModBlocks.PLANTERS.entrySet()) {
+            dropSelf(entry.getValue().get());
+        }
 
     }
 
